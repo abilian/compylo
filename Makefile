@@ -14,8 +14,7 @@ develop: install-deps activate-pre-commit
 
 install-deps:
 	@echo "--> Installing dependencies"
-	pip install -U pip setuptools wheel
-	poetry install
+	uv sync
 
 activate-pre-commit:
 	@echo "--> Activating pre-commit hook"
@@ -48,7 +47,7 @@ clean-test: ## remove test and coverage artifacts
 lint: lint/ruff lint/flake8 lint/mypy lint/black lint/isort ## check style
 
 lint/ruff: ## check style with ruff
-	ruff src
+	ruff check src
 
 lint/flake8: ## check style with flake8
 	# flake8 nua-*/src nua-*/tests
@@ -72,6 +71,7 @@ format-py:
 	#	docformatter -i -r nua-*
 	black src
 	isort src
+	ruff format src
 
 #
 # Doc
