@@ -13,9 +13,7 @@ class Binder(NodeVisitor):
 
     def __init__(self):
         self.map = ScopedMap()  # Scope
-        self.loop = (
-            None  # Loop we're curently in (needed for break and continue)
-        )
+        self.loop = None  # Loop we're curently in (needed for break and continue)
 
     def __call__(self, node):
         self.visit(node)
@@ -88,9 +86,7 @@ class Binder(NodeVisitor):
                 self.map.append(sym)
                 node.definition = node
             case _:
-                raise NotImplementedError(
-                    "del instruction not yet implemented"
-                )
+                raise NotImplementedError("del instruction not yet implemented")
 
     def visit_While(self, node: ast.While):
         """

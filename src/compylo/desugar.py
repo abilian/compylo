@@ -32,7 +32,7 @@ class DesugarVisitor(NodeTransformer):
         @brief          Desugaring common BinOp tricks, such as `a * "a"`
         @param  node    BinOp to be visited
         """
-        if type(node.op) != ast.Mult:
+        if type(node.op) is not ast.Mult:
             return node
 
         match (node.left.typ, node.right.typ):

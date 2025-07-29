@@ -15,9 +15,7 @@ class Translator(NodeVisitor):
             triple if triple is not None else "x86_64-unknown-linux-gnu"
         )
 
-        self._function_map = (
-            {}
-        )  # Maps the function name to the function block in LLVM
+        self._function_map = {}  # Maps the function name to the function block in LLVM
         self._loop_map = {}  # Maps each loop to the pair (testBB, endBB)
         self._types_map = {  # Maps the type from .types to LLVM Type
             Int: ir.IntType(64),
@@ -42,9 +40,7 @@ class Translator(NodeVisitor):
         func = self._function_map[node.name]
         # FIXME: equivalent of llvmBuilder<>::saveIP() in llvmlite
 
-        entry = func.append_basic_block(
-            f"{node.name}_entry"
-        )  # function basic block
+        entry = func.append_basic_block(f"{node.name}_entry")  # function basic block
         self._builder.position_at_end(entry)  # start at end of basic block
         self.visit_list(node.args.args)
 
@@ -100,7 +96,7 @@ class Translator(NodeVisitor):
         @param  node    Constant to be visited
         """
         # create a constant.
-        if node.typ == Int or node.typ == Float:
+        if node.typ in (Int, Float):
             return ir.Constant(self._types_map[node.typ], node.value)
 
         if node.typ == Bool:
@@ -110,9 +106,7 @@ class Translator(NodeVisitor):
             val = node.value + "\00"
             zero = ir.Constant(self._types_map[Int], 0)
             stringtype = ir.ArrayType(ir.IntType(8), len(val))
-            var = ir.GlobalVariable(
-                self.module, stringtype, "str.{self._count}"
-            )
+            var = ir.GlobalVariable(self.module, stringtype, "str.{self._count}")
             var.initializer = ir.Constant(stringtype, bytearray(val, "ascii"))
             self._count += 1
             return var.gep((zero, zero))
@@ -142,8 +136,7 @@ class Translator(NodeVisitor):
         self.visit_list(node.targets)  # creating the allocas
 
         stores = [
-            self._builder.store(value, self._allocated[n.id])
-            for n in node.targets
+            self._builder.store(value, self._allocated[n.id]) for n in node.targets
         ]
 
         # stores = []
@@ -183,9 +176,7 @@ class Translator(NodeVisitor):
             ast.FloorDiv: self._builder.sdiv,
         }
 
-        return fun_map[type(node.op)](
-            self.visit(node.left), self.visit(node.right)
-        )
+        return fun_map[type(node.op)](self.visit(node.left), self.visit(node.right))
 
     def visit_If(self, node: ast.If):
         """
@@ -238,9 +229,7 @@ class Translator(NodeVisitor):
         right = self.visit(node.values[1])
 
         # FIXME: "aa" and "bb breaks this"
-        assert isinstance(left.type, ir.IntType) and isinstance(
-            right.type, ir.IntType
-        )
+        assert isinstance(left.type, ir.IntType) and isinstance(right.type, ir.IntType)
         maxType = max(
             ((x.width, x) for x in [left.type, right.type]),
             key=lambda t: t[0],
@@ -251,7 +240,7 @@ class Translator(NodeVisitor):
         elif right.type != maxType:
             right = self._builder.sext(right, maxType)
 
-        if type(node.op) == ast.And:
+        if type(node.op) is ast.And:
             instr = self._builder.and_(left, right)
         else:
             instr = self._builder.or_(left, right)
@@ -266,12 +255,8 @@ class Translator(NodeVisitor):
                         - 1 for the loop exit.
         @param  node    While to be visited
         """
-        testBlock = self._builder.append_basic_block(
-            f"while{self._count}_test"
-        )
-        bodyBlock = self._builder.append_basic_block(
-            f"while{self._count}_body"
-        )
+        testBlock = self._builder.append_basic_block(f"while{self._count}_test")
+        bodyBlock = self._builder.append_basic_block(f"while{self._count}_body")
         endBlock = self._builder.append_basic_block(f"while{self._count}_end")
         self._loop_map[node] = (testBlock, endBlock)
         self._builder.branch(testBlock)

@@ -25,21 +25,13 @@ def setup_parser():
         "-P", "--print", help="print the processed ast", action="store_true"
     )
     group = parser.add_mutually_exclusive_group()
-    group.add_argument(
-        "-B", "--bind", help="bind the ast", action="store_true"
-    )
+    group.add_argument("-B", "--bind", help="bind the ast", action="store_true")
     group.add_argument(
         "-R", "--rename", help="rename the variables", action="store_true"
     )
-    group.add_argument(
-        "-I", "--infer", help="infer types", action="store_true"
-    )
-    group.add_argument(
-        "-T", "--type", help="compute types", action="store_true"
-    )
-    group.add_argument(
-        "-D", "--desugar", help="desugars the ast", action="store_true"
-    )
+    group.add_argument("-I", "--infer", help="infer types", action="store_true")
+    group.add_argument("-T", "--type", help="compute types", action="store_true")
+    group.add_argument("-D", "--desugar", help="desugars the ast", action="store_true")
     group.add_argument(
         "-L",
         "--llvm-compute",

@@ -15,7 +15,7 @@ class Symbol:
         return f"{self.name}"
 
     def __eq__(self, other):
-        if other is None or type(other) != type(self):
+        if other is None or type(other) is not type(self):
             return False
 
         return self.name == other.name
